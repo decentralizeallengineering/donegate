@@ -1,12 +1,12 @@
-![donegate](docs/banner.webp)
+![donegate](docs/banner.gif)
 
 # donegate
 
-**No "done" without a test.** A Claude Code Stop hook that sends the agent back when it edited files and never ran a check afterwards.
+A Claude Code Stop hook. It sends the agent back when it edited files and ran no test or check afterwards.
 
-[![tests](https://img.shields.io/github/actions/workflow/status/decentralizeallengineering/donegate/tests.yml?label=tests&labelColor=000000)](https://github.com/decentralizeallengineering/donegate/actions) [![release](https://img.shields.io/github/v/release/decentralizeallengineering/donegate?color=f0dfae&labelColor=000000)](https://github.com/decentralizeallengineering/donegate/releases) [![python](https://img.shields.io/badge/python-3.10%2B-f0dfae?labelColor=000000)](https://github.com/decentralizeallengineering/donegate#readme) [![license](https://img.shields.io/badge/license-Apache--2.0-f0dfae?labelColor=000000)](LICENSE)
+The number in the picture: one of the two example transcripts in `tests/fixtures`. The other one, with a test run, may stop.
 
-![An agent that edits a file and says all tests pass without running one is sent back; after a test run it may stop](docs/result.png)
+Python 3.10+. Apache-2.0.
 
 ## Try it
 
