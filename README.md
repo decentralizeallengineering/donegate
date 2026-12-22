@@ -1,8 +1,10 @@
+![An agent that edits a file and says all tests pass without running one is sent back; after a test run it may stop](docs/result.png)
+
 # donegate
 
-[![tests](https://github.com/decentralizeallengineering/donegate/actions/workflows/tests.yml/badge.svg)](https://github.com/decentralizeallengineering/donegate/actions/workflows/tests.yml) ![license](https://img.shields.io/badge/license-Apache--2.0-blue)
+**No "done" without a test.** A Claude Code Stop hook that sends the agent back when it edited files and never ran a check afterwards.
 
-donegate is a Claude Code Stop hook that stops the agent from saying "done" after editing files unless it ran a test or check afterwards and read the output.
+[![tests](https://github.com/decentralizeallengineering/donegate/actions/workflows/tests.yml/badge.svg)](https://github.com/decentralizeallengineering/donegate/actions) [![release](https://img.shields.io/github/v/release/decentralizeallengineering/donegate?color=1C2A4C)](https://github.com/decentralizeallengineering/donegate/releases) [![python](https://img.shields.io/badge/python-3.10%2B-1C2A4C)](https://github.com/decentralizeallengineering/donegate#readme) [![license](https://img.shields.io/badge/license-Apache--2.0-1C2A4C)](LICENSE)
 
 ## Try it
 
@@ -20,22 +22,9 @@ $                      # no output: a test ran after the last edit, so the stop 
 - A test can be started in the background or with its output thrown away, so nothing was actually read, yet the final message sounds verified.
 - Long final messages bury the one fact you need. The hook can also send an over-long message back once with a request to shorten it.
 
-## Quick start
-
-One file, standard library only, Python 3.10 or newer. From a checkout of this repo, feed the hook an event by hand (the transcripts are invented fixtures):
-
-```sh
-echo '{"transcript_path":"tests/fixtures/no_test.jsonl","last_assistant_message":"Fixed. The bug is done."}' | python3 donegate.py
-echo '{"transcript_path":"tests/fixtures/tested.jsonl","last_assistant_message":"Fixed, all 3 tests pass."}' | python3 donegate.py
-printf '{"transcript_path":"tests/fixtures/no_test.jsonl","last_assistant_message":"Fixed the parser.\\nUNVERIFIED: retry path no network here"}' | python3 donegate.py
-python3 -m pytest -q
-```
-
-Expected: the first command prints a JSON block decision, `{"decision": "block", "reason": "Completion claimed but files were edited but no test or check command ran after the last edit. Run the test or check and read its output, or add a line 'UNVERIFIED: <what> <why>'."}`. The second and third print nothing, which means the stop is allowed. Pytest reports `5 passed`.
-
 ## Hook setup
 
-Install the `donegate` command with `pipx install git+https://github.com/decentralizeallengineering/donegate`, or run `donegate.py` from a checkout. Then add a Stop hook to `.claude/settings.json` (project) or `~/.claude/settings.json` (user). With the installed command the hook command is `donegate`; from a checkout it is `python3` plus the real path to `donegate.py`:
+One file, standard library only, Python 3.10 or newer. Install the `donegate` command with `pipx install git+https://github.com/decentralizeallengineering/donegate`, or run `donegate.py` from a checkout. Then add a Stop hook to `.claude/settings.json` (project) or `~/.claude/settings.json` (user). With the installed command the hook command is `donegate`; from a checkout it is `python3` plus the real path to `donegate.py`:
 
 ```json
 {
