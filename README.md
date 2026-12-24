@@ -49,11 +49,11 @@ Settings, first file found wins: `$DONEGATE_CONFIG`, `./.claude/donegate.json`, 
 
 1. If `stop_hook_active` is true the hook allows the stop. It blocks at most once per stop, so it cannot loop the session.
 2. If the final message matches a claim pattern (done, fixed, finished, completed, resolved, implemented, shipped, verified, works, working, passes, passed, passing, all green, good to go) and has no line of the form `UNVERIFIED: <what> <why>`, it looks at the transcript. If there is no edit (`Edit`, `Write`, `MultiEdit`, `NotebookEdit`), the claim is fine. Otherwise it needs a `Bash` command after the last edit that matches a test or check pattern (pytest, `python -m unittest|mypy|ruff|flake8`, ruff, eslint, tsc, shellcheck, `npm|pnpm|yarn test|lint|build`, `cargo test|check|clippy|build`, `go test|vet|build`, `make test|check|lint|verify`, and in the shipped `donegate.json` also `bash -n`, `npx vitest|jest|playwright`, and scripts named `test*.py`, `check*.sh` and similar) and does not match an ignore pattern (`--help`, `--version`, `--collect-only`). That command's output must have come back, be non-empty, not be a background run and not be redirected to `/dev/null`.
-3. Off by default: with `word_limit` set to a number, the hook also blocks a final message with more words than that and asks for a shorter one with details moved to a file. This check does not depend on a claim, and `UNVERIFIED:` does not waive it.
-4. Any error, such as unreadable input or a bad config file, allows the stop.
+3. Any error, such as unreadable input or a bad config file, allows the stop.
 
 ## Limits
 
+- It does not look at the length of a reply. For that, take `brevity_stop.py` from [turnthrift](https://github.com/decentralizeallengineering/pacekeeper/tree/main/turnthrift). A `word_limit` you had set here still works for one release and says so.
 - It matches words and command text, not meaning. A claim phrased in words the patterns do not contain passes, and a message that merely contains "works" or "done" can be blocked.
 - It checks that a test or check command ran and produced output, not that it passed. A failing test run that was read still satisfies it.
 - It only sees edits made with the edit tools. A file changed by a `Bash` command such as `sed -i` does not count as an edit.

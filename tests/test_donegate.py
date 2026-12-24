@@ -29,6 +29,7 @@ class DonegateTests(unittest.TestCase):
         out = run_hook("no_test.jsonl", "Fixed. The bug is done.")
         self.assertEqual(out["decision"], "block")
         self.assertIn("no test or check command ran", out["reason"])
+        self.assertNotIn("systemMessage", out)
 
     def test_allows_claim_after_read_test_output(self):
         self.assertIsNone(run_hook("tested.jsonl", "Fixed, all 3 tests pass."))
@@ -44,10 +45,10 @@ class DonegateTests(unittest.TestCase):
         self.assertIsNone(run_hook("no_test.jsonl", final))
 
     def test_long_message_passes_by_default(self):
-        self.assertEqual(donegate.DEFAULTS["word_limit"], 0)
+        self.assertNotIn("word_limit", donegate.DEFAULTS)
         self.assertIsNone(run_hook("no_edit.jsonl", "word " * 150))
 
-    def test_word_limit_blocks_once_per_stop(self):
+    def test_old_word_limit_still_blocks_once_and_names_its_replacement(self):
         long_final = "word " * 150
         with tempfile.TemporaryDirectory() as tmp:
             config = os.path.join(tmp, "donegate.json")
@@ -56,6 +57,7 @@ class DonegateTests(unittest.TestCase):
             out = run_hook("tested.jsonl", long_final, config)
             self.assertEqual(out["decision"], "block")
             self.assertIn("shorten: details go to a file", out["reason"])
+            self.assertIn("brevity_stop.py", out["systemMessage"])
             self.assertIsNone(run_hook("tested.jsonl", long_final, config, stop_hook_active=True))
         # a second, claim-based block is also suppressed on the retry stop
         self.assertIsNone(run_hook("no_test.jsonl", "Fixed. The bug is done.", stop_hook_active=True))

@@ -4,8 +4,7 @@
 Reads the hook JSON on stdin. When the final assistant message claims
 completion, it blocks the stop (once) unless a test or check command ran after
 the last file edit and its output came back. An explicit line
-"UNVERIFIED: <what> <why>" is the way out. A second check, off by default,
-blocks (once) when the final message is longer than `word_limit` words.
+"UNVERIFIED: <what> <why>" is the way out.
 
 Config: JSON file, first found of $DONEGATE_CONFIG, ./.claude/donegate.json,
 $XDG_CONFIG_HOME/donegate/config.json (default ~/.config/donegate/config.json),
@@ -18,7 +17,6 @@ import re
 import sys
 
 DEFAULTS = {
-    "word_limit": 0,  # 0 = off
     "test_command_patterns": [
         r"\bpytest\b",
         r"python[0-9.]*\s+-m\s+(pytest|unittest|mypy|ruff|flake8)\b",
@@ -38,6 +36,9 @@ DEFAULTS = {
     "edit_tools": ["Edit", "Write", "MultiEdit", "NotebookEdit"],
 }
 
+# The word limit moved out. The key still works for one release, and says so each time it acts.
+MOVED = ("donegate: word_limit goes in the next release; use brevity_stop.py from "
+         "https://github.com/decentralizeallengineering/pacekeeper/tree/main/turnthrift")
 UNVERIFIED_RE = re.compile(r"^\s*[-*>\s]*UNVERIFIED:\s*\S+\s+\S+", re.MULTILINE)
 DISCARD_RE = re.compile(r"(>\s*/dev/null\b|&>\s*/dev/null\b)")
 
@@ -165,11 +166,15 @@ def main():
         return 0
     try:
         event = json.load(sys.stdin)
-        reason = decide(event, load_config())
+        cfg = load_config()
+        reason = decide(event, cfg)
     except Exception:  # noqa: BLE001  fail open: never wedge a session
         return 0
     if reason:
-        sys.stdout.write(json.dumps({"decision": "block", "reason": reason}))
+        out = {"decision": "block", "reason": reason}
+        if cfg.get("word_limit"):
+            out["systemMessage"] = MOVED
+        sys.stdout.write(json.dumps(out))
     return 0
 
 

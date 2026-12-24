@@ -1,5 +1,4 @@
 {
-  "word_limit": 0,
   "test_command_patterns": [
     "\\bpytest\\b",
     "\\bpy\\.test\\b",
