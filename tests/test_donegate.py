@@ -62,6 +62,16 @@ class DonegateTests(unittest.TestCase):
         # a second, claim-based block is also suppressed on the retry stop
         self.assertIsNone(run_hook("no_test.jsonl", "Fixed. The bug is done.", stop_hook_active=True))
 
+    def test_recorded_claude_code_stops(self):
+        folder = os.path.join(FIX, "claude-code-2.1.357")
+        for name, blocked in (("a_no_test", True), ("b_tested", False), ("c_unverified", False)):
+            with open(os.path.join(folder, name + ".payload.json"), encoding="utf-8") as fh:
+                event = json.load(fh)
+            event["transcript_path"] = os.path.join(folder, event["transcript_path"])
+            self.assertEqual(donegate.decide(event, donegate.load_config()) is not None, blocked, name)
+            del event["last_assistant_message"]  # older versions: the text comes from the transcript
+            self.assertEqual(donegate.decide(event, donegate.load_config()) is not None, blocked, name)
+
 
 if __name__ == "__main__":
     unittest.main()

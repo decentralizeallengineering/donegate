@@ -61,7 +61,7 @@ Settings, first file found wins: `$DONEGATE_CONFIG`, `./.claude/donegate.json`, 
 - It looks at the whole transcript for the last edit, not only the current turn, and it counts a matching command whatever it was run against.
 - The `UNVERIFIED:` line is an honor-system exit: the hook checks only that the line has a subject and a reason.
 - Failing open is deliberate, so a hook bug never wedges a session, but it means a broken setup looks the same as a passing one. The commands under Try it are the way to check yours.
-- Tested here against the transcript format in `tests/fixtures`; the field names above are what the code reads. It has not been run inside a live Claude Code session. `tests/live.py OUTDIR` runs three scripted sessions against a logged-in `claude` CLI and saves every real Stop payload; until its results are committed as fixtures, the live behaviour stays UNVERIFIED.
+- Proven in Claude Code 2.1.357 on Linux: the real program ran three scripted sessions with this hook, and it blocked and allowed as it should. The model's replies were scripted, so how often a real model claims too much was not measured. Repeat it, without a login or a model: `DONEGATE_CMD="python3 $PWD/donegate.py" python3 tests/fake_api.py python3 tests/live.py /tmp/donegate-live`. The recorded hook inputs are in `tests/fixtures/claude-code-2.1.357`.
 
 ## License
 

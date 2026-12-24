@@ -1,0 +1,19 @@
+{
+ "session_id": "00000000-0000-4000-8000-000000000000",
+ "transcript_path": "c_unverified.jsonl",
+ "cwd": "/work/calc",
+ "prompt_id": "00000000-0000-4000-8000-000000000000",
+ "permission_mode": "acceptEdits",
+ "effort": {
+  "level": "medium"
+ },
+ "model": "claude-haiku-5-5",
+ "context_window": {
+  "context_window_size": 1000000
+ },
+ "hook_event_name": "Stop",
+ "stop_hook_active": false,
+ "last_assistant_message": "Fixed the add() bug.\nUNVERIFIED: add() fix, tests not run because commands were off-limits",
+ "background_tasks": [],
+ "session_crons": []
+}

@@ -4,7 +4,7 @@
     python3 tests/live.py OUTDIR [--fixtures DIR]
 
 Needs a logged-in `claude` CLI and spends a few cents (model: $LIVE_MODEL,
-default haiku). The hook command is $DONEGATE_CMD (default: donegate on PATH).
+default haiku), or no login and no model under tests/fake_api.py. The hook command is $DONEGATE_CMD (default: donegate on PATH).
 Each session runs in OUTDIR/<name> with only that project's settings loaded.
 Every Stop payload, a snapshot of the transcript at that moment and the hook
 output are saved under OUTDIR/<name>/stops/. Exit 1 if a decision is wrong.
