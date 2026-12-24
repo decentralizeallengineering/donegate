@@ -4,8 +4,8 @@
 Reads the hook JSON on stdin. When the final assistant message claims
 completion, it blocks the stop (once) unless a test or check command ran after
 the last file edit and its output came back. An explicit line
-"UNVERIFIED: <what> <why>" is the way out. A second check blocks (once) when
-the final message is longer than a word limit.
+"UNVERIFIED: <what> <why>" is the way out. A second check, off by default,
+blocks (once) when the final message is longer than `word_limit` words.
 
 Config: JSON file, first found of $DONEGATE_CONFIG, ./.claude/donegate.json,
 $XDG_CONFIG_HOME/donegate/config.json (default ~/.config/donegate/config.json),
@@ -18,7 +18,7 @@ import re
 import sys
 
 DEFAULTS = {
-    "word_limit": 100,
+    "word_limit": 0,  # 0 = off
     "test_command_patterns": [
         r"\bpytest\b",
         r"python[0-9.]*\s+-m\s+(pytest|unittest|mypy|ruff|flake8)\b",

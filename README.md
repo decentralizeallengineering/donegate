@@ -4,7 +4,7 @@
 
 A Claude Code Stop hook. It sends the agent back when it edited files and ran no test or check afterwards.
 
-The number in the picture: one of the two example transcripts in `tests/fixtures`. The other one, with a test run, may stop.
+The picture: an agent says it is done and ran no test, as in the first example below.
 
 Python 3.10+. Apache-2.0.
 
@@ -22,7 +22,6 @@ $                      # no output: a test ran after the last edit, so the stop 
 
 - An agent can edit a file, never run anything, and still end its turn with "Fixed, all tests pass."
 - A test can be started in the background or with its output thrown away, so nothing was actually read, yet the final message sounds verified.
-- Long final messages bury the one fact you need. The hook can also send an over-long message back once with a request to shorten it.
 
 ## Hook setup
 
@@ -50,7 +49,7 @@ Settings, first file found wins: `$DONEGATE_CONFIG`, `./.claude/donegate.json`, 
 
 1. If `stop_hook_active` is true the hook allows the stop. It blocks at most once per stop, so it cannot loop the session.
 2. If the final message matches a claim pattern (done, fixed, finished, completed, resolved, implemented, shipped, verified, works, working, passes, passed, passing, all green, good to go) and has no line of the form `UNVERIFIED: <what> <why>`, it looks at the transcript. If there is no edit (`Edit`, `Write`, `MultiEdit`, `NotebookEdit`), the claim is fine. Otherwise it needs a `Bash` command after the last edit that matches a test or check pattern (pytest, `python -m unittest|mypy|ruff|flake8`, ruff, eslint, tsc, shellcheck, `npm|pnpm|yarn test|lint|build`, `cargo test|check|clippy|build`, `go test|vet|build`, `make test|check|lint|verify`, and in the shipped `donegate.json` also `bash -n`, `npx vitest|jest|playwright`, and scripts named `test*.py`, `check*.sh` and similar) and does not match an ignore pattern (`--help`, `--version`, `--collect-only`). That command's output must have come back, be non-empty, not be a background run and not be redirected to `/dev/null`.
-3. If the message is longer than `word_limit` words (default 100; 0 turns it off), the hook also blocks and asks for a shorter message with details moved to a file. This check does not depend on a claim, and `UNVERIFIED:` does not waive it.
+3. Off by default: with `word_limit` set to a number, the hook also blocks a final message with more words than that and asks for a shorter one with details moved to a file. This check does not depend on a claim, and `UNVERIFIED:` does not waive it.
 4. Any error, such as unreadable input or a bad config file, allows the stop.
 
 ## Limits
@@ -61,7 +60,7 @@ Settings, first file found wins: `$DONEGATE_CONFIG`, `./.claude/donegate.json`, 
 - The command patterns decide what counts as a test. A project with its own test runner needs its pattern added to the config.
 - It looks at the whole transcript for the last edit, not only the current turn, and it counts a matching command whatever it was run against.
 - The `UNVERIFIED:` line is an honor-system exit: the hook checks only that the line has a subject and a reason.
-- Failing open is deliberate, so a hook bug never wedges a session, but it means a broken setup looks the same as a passing one. The quick-start commands above are the way to check yours.
+- Failing open is deliberate, so a hook bug never wedges a session, but it means a broken setup looks the same as a passing one. The commands under Try it are the way to check yours.
 - Tested here against the transcript format in `tests/fixtures`; the field names above are what the code reads. It has not been run inside a live Claude Code session. `tests/live.py OUTDIR` runs three scripted sessions against a logged-in `claude` CLI and saves every real Stop payload; until its results are committed as fixtures, the live behaviour stays UNVERIFIED.
 
 ## License

@@ -2,17 +2,21 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))
+
+import donegate
 HOOK = os.path.join(HERE, "..", "donegate.py")
 FIX = os.path.join(HERE, "fixtures")
 
 
-def run_hook(fixture, final, **extra):
+def run_hook(fixture, final, config=os.path.join(HERE, "..", "donegate.json"), **extra):
     event = {"transcript_path": os.path.join(FIX, fixture), "last_assistant_message": final}
     event.update(extra)
-    env = dict(os.environ, DONEGATE_CONFIG=os.path.join(HERE, "..", "donegate.json"))
+    env = dict(os.environ, DONEGATE_CONFIG=config)
     env.pop("DONEGATE_OFF", None)
     proc = subprocess.run([sys.executable, HOOK], input=json.dumps(event), capture_output=True,
                           text=True, timeout=20, env=env, cwd=HERE, check=False)
@@ -39,12 +43,20 @@ class DonegateTests(unittest.TestCase):
         final = "Fixed the parser.\nUNVERIFIED: the retry path because no network in this sandbox"
         self.assertIsNone(run_hook("no_test.jsonl", final))
 
-    def test_brevity_blocks_once_per_stop(self):
+    def test_long_message_passes_by_default(self):
+        self.assertEqual(donegate.DEFAULTS["word_limit"], 0)
+        self.assertIsNone(run_hook("no_edit.jsonl", "word " * 150))
+
+    def test_word_limit_blocks_once_per_stop(self):
         long_final = "word " * 150
-        out = run_hook("tested.jsonl", long_final)
-        self.assertEqual(out["decision"], "block")
-        self.assertIn("shorten: details go to a file", out["reason"])
-        self.assertIsNone(run_hook("tested.jsonl", long_final, stop_hook_active=True))
+        with tempfile.TemporaryDirectory() as tmp:
+            config = os.path.join(tmp, "donegate.json")
+            with open(config, "w", encoding="utf-8") as fh:
+                json.dump({"word_limit": 100}, fh)
+            out = run_hook("tested.jsonl", long_final, config)
+            self.assertEqual(out["decision"], "block")
+            self.assertIn("shorten: details go to a file", out["reason"])
+            self.assertIsNone(run_hook("tested.jsonl", long_final, config, stop_hook_active=True))
         # a second, claim-based block is also suppressed on the retry stop
         self.assertIsNone(run_hook("no_test.jsonl", "Fixed. The bug is done.", stop_hook_active=True))
 
