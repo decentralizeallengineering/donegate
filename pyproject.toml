@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "donegate"
-version = "0.1.0"
+version = "0.1.1"
 description = "Claude Code Stop hook: no \"done\" without a test or check whose output was read"
 readme = "README.md"
 license = "Apache-2.0"
